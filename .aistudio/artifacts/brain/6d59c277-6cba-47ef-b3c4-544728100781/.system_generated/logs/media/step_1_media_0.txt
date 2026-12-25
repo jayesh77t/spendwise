@@ -1,0 +1,1412 @@
+# **SpendWise — Complete Product Requirements Document (PRD)**
+
+
+
+Full product specification
+
+Apple-inspired UI/UX
+
+Web + Mobile responsive
+
+
+
+**SpendWise** will be a premium, intelligent personal finance and expense management application with an Apple-inspired interface, fluid animations, voice-based expense entry, automatic transaction categorization, detailed financial analytics, and cloud synchronization.
+
+The main experience should feel like a polished Apple product: minimal, seamless, responsive, elegant, and intuitive.
+
+The core idea is simple:
+
+**Users should be able to track their money without manually entering every transaction.**
+
+For example, a user opens SpendWise and says:
+
+> "I spent 250 rupees on lunch at a restaurant using UPI."
+
+SpendWise should automatically:
+
+1. Convert speech into text.
+2. Identify ₹250 as the amount.
+3. Identify lunch as the expense description.
+4. Categorize it as Food & Dining.
+5. Identify UPI as the payment method.
+6. Record the transaction.
+7. Update the dashboard, budget, analytics, and recent transactions immediately.
+
+The user can review or correct the result before saving.
+
+# **1. Product vision**
+
+[Vault — Finance Dashboard UI (1) | Images :: Behance](https://images.openai.com/static-rsc-4/VqyWd3kWHMG3a9rB3uIqblimoFyKzRzK9iwljJsxeEiaZvWTMe4j_rUAa5_3uBGTNL0UjeTO1IW2qMXfAIOpi0hGODUVZycDwqAN7nKham1caJGz4_5WjrB9kZM2AwpnlAgkixmHpmQ4yXC2etahnV-UqsxeEBXZiP2cBGV8Al0?purpose=inline)
+
+[Revolut Analytics 2.0 (8) | Images :: Behance](https://images.openai.com/static-rsc-4/jcn2GQ-VpKF__34rqU44ce1_nHmWJX_LPUu9_m_M9oNUuUqHCzii-kfCgcbTL1lP-AxjwAL7g_xg9noMGghAi_3FWBUCqnyemgLZwuqmExed1xPx_C717VqAmn4BSaa-sqpt7Iw9OMTrvKngw17CSUthi1Sl9lELarHLFmGD820?purpose=inline)
+
+[Everything we know about Apple Card (updated x2) – Computerworld](https://images.openai.com/static-rsc-4/Sz2bzUq0hYV3wVuHso7GdS018OD33NEOlXuM2wtBy1QNK3oJYtAdgu8jLBVjYCczoUFnTYMcy1alr8qnN4JiMXFCI0pXRQxwW-hbV5QKGbSMr-xAN8cHWe1py_JcDvJ9PEig6K7gzTtO1KAYZ7VtvQUHZIfyH2Zmco4a9s1bubs?purpose=inline)
+
+[Income Analytics Tool - Dashboard by Dimitri Honcharenko for nuova on Dribbble](https://images.openai.com/static-rsc-4/BI_zR3_-7JHwiQBWMG6goD0KAAC-xm9Omn0ACqGJmOc2iHoV8ek3uyb8Hhi3PQ7v0iK7GJbd0COwqWz5rCNkMPyFQH4OR3Ckybm3zxXVLk7jzE3On39_Y4LBHcbg81KnnCF398An4CffMlXl5opx-vQvd1BFtjQlC0DtNyE8SRw?purpose=inline)
+
+17
+
+| Attribute      | Specification                      |
+| -------------- | ---------------------------------- |
+| Product        | SpendWise                          |
+| Category       | Personal Finance / Expense Tracker |
+| Design         | Apple-inspired premium UI          |
+| Authentication | Google OAuth                       |
+| Database       | MongoDB Atlas                      |
+| Frontend       | Next.js + React + TypeScript       |
+| Backend        | Node.js + Express or Next.js API   |
+| Animations     | GSAP + Framer Motion               |
+| Charts         | Recharts                           |
+| Voice input    | Speech recognition                 |
+| Currency       | Multi-currency, INR default        |
+| Primary market | India, globally extensible         |
+
+**Product principles**
+
+- Effortless expense tracking.
+- Voice-first transaction entry.
+- Accurate financial calculations.
+- Beautiful financial visualizations.
+- Privacy and security.
+- Seamless desktop and mobile experience.
+
+# **2. Complete feature list**
+
+## **A. Authentication and user accounts**
+
+[Sign in with Apple | Apple Developer Documentation](https://images.openai.com/static-rsc-4/jFzcOTUPZvmm4QsBFG2hL70LwkyCTHkUM0VezspPUWa86uaTLf25xRnW4Cavye6-26hJfYnz-IJj2OrAjWuOsykRUdU7BD4dbCgiarfGgFQPWRUxwxhAjvt8hKTxfMb6sVy7k_Ab0ODkFN5rGZzcHvGKBQecagFKzYDUmTkzHrc?purpose=inline)
+
+[developer.apple.com](https://developer.apple.com/sign-in-with-apple/get-started/?utm_source=chatgpt.com)
+
+- Google Sign-In / Sign-Up.
+- Secure OAuth authentication.
+- User profile and profile picture.
+- First-time onboarding.
+- User-specific financial data.
+- Session management.
+- Logout from current device.
+- Logout from all devices.
+- Account deletion.
+- Export personal data.
+- User preferences synchronization.
+
+Onboarding should ask users for:
+
+- Name and preferred display name.
+- Default currency.
+- Country and timezone.
+- Monthly income (optional).
+- Monthly budget (optional).
+- Financial tracking start date.
+
+Google authentication should use secure server-side verification. Never trust a client-supplied Google user ID alone.
+
+## **B. Main dashboard**
+
+[Finor Dashboard UI | Modern Finance Management Web App Design by Musemind - SaaS Design Agency for Musemind on Dribbble](https://images.openai.com/static-rsc-4/OCRoSeQ0--DdlDXN9iTJrh3LXq_jcoK0N8kKB1hfrRgq-nzf---Zn3XCNsul7YJ36G2DEzAv4nMrw8ngKapjVz1D0h5M0GM-c5V5sMVpdpdHF_CIr4yuqfBeo6AsfKmVJM7BXUOr6iWzPaEDJAQatnM4kiI2QUdBcACNGuYdpiA?purpose=inline)
+
+[Expense Tracker Mobile app by Gurvinder Singh on Dribbble](https://images.openai.com/static-rsc-4/rtmR-P7c2fLfJYUZ7WzaazG3VHeOB9VqB9xLzFrEsn8AZLgDad_DFM-nReCfBDrmGw_EaW0pAp8H4POpS03sljv21Wu-PhD7seLNf_nTfGHZn8EnREgC3y0DSyZ6cHuWsnZFkWDJJJMxoDbgyiqoVB_2xVwLOIS1nkVCsXHyySc?purpose=inline)
+
+[S Money Dashboard - Light by Ngo Minh Hieu on Dribbble](https://images.openai.com/static-rsc-4/i3G2hkoxNrIFPcEcITJXlsaHwyfA9oT_EmIhwEFif0-KPnAVcpc87qNEjBACEZQ-NkMWH15PqV_2d7VwTVJS1zsXFasWKTYNxb0MVF5AVFzgQF_kkwt9NfX8IfGOC3ZgRbTFCuG2MLHTPcOmvyyJPbgtDqwTDOon_Ogh4fkYoPw?purpose=inline)
+
+17
+
+This is the most important screen.
+
+**Dashboard components:**
+
+1. Greeting and profile.
+2. Total balance.
+3. Total income.
+4. Total expenses.
+5. Savings amount.
+6. Savings percentage.
+7. Monthly spending chart.
+8. Income vs expense comparison.
+9. Recent transactions.
+10. Spending by category.
+11. Budget progress.
+12. Upcoming recurring payments.
+13. Quick-add expense button.
+14. Voice expense button.
+
+**Dashboard interactions:**
+
+- Switch between daily, weekly, monthly, yearly.
+- Select custom date ranges.
+- Tap any chart to inspect its data.
+- Click a category to view associated transactions.
+- Animate balance changes.
+- Smoothly update charts after new transactions.
+- Toggle balance visibility.
+
+## **C. Voice-powered expense tracking**
+
+Core differentiating feature
+
+[Designing Kiva: How Building a Voice-Powered Budgeting App Made Me a Better Product Designer | by Onome Stephens | Dec, 2025 | Medium](https://images.openai.com/static-rsc-4/6D0UYN__d0b3MjyYZH3wrXDRXCMwmSVD3MBEEdo77Y9gJziNS7jeAhpYV5m9AjEsrVM45V-62EeoFGasqsU1_Q90st3XNT_N0WmydHdl4GnbS0sFRm2GYxIItxXux6sXOGHmAI-jQAAquEsJuIvGFdIpR_vwuOLrWsbLQa8eP0M?purpose=inline)
+
+[Voice Expense Tracking - Spentrip Travel Expense Tracker | Spentrip - Free Travel Expense Tracker with Premium Automation](https://images.openai.com/static-rsc-4/jQBRUdCeuXOqZAuZ3q0xm0GcMtuHleOOhjfWGNF5OxjqiTZNVXiKI2qKDxYB1TqpGO7x_aGEs7_Lw95O8zshJOR_n3wGN0fUktufp81oAtljpNEZJXnTfMOxCm8dWoo8EWVfd3ovCSrz2GTzLbrmUq9F8oXj9Y_YDClmoqJhzzs?purpose=inline)
+
+[Reembolso de Despesas e adiantamentos de maneira simples](https://images.openai.com/static-rsc-4/7tZyE6jVQOS8rx6RRm3hxsPPDQzn8T-dD3Yg7cs04MynQBLKACQ3N3PEOJrHTeQuV10AWU2ELlTt2y3z45FVzDjpuIDkYbyHeGNTwjIfZ3B9Xwx-Qrkeu00fm5r8t608NJnvM5d77Ajbo9onfzk2Cb_uYLIxkqGN3L-YIDHkbOw?purpose=inline)
+
+12
+
+Users can record expenses through natural speech.
+
+**Example voice commands:**
+
+- "I spent 500 rupees on groceries."
+- "Paid 120 for coffee using cash."
+- "Yesterday I spent 2,000 on shopping."
+- "Received 25,000 salary in my bank account."
+- "Paid 999 for my monthly internet bill."
+- "Spent 350 on petrol using UPI."
+- "I transferred 5,000 to my savings account."
+
+**Voice processing workflow:**
+
+\#chatgpt-mermaid-\_r_j0\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_j0\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_j0\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_j0\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_j0\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_j0\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_j0\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_j0\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_j0\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_j0\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_j0\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_j0\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_j0\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_j0\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-\_r_j0\_ p{margin:0;}#chatgpt-mermaid-\_r_j0\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_j0\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_j0\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_j0\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_j0\_ .label text,#chatgpt-mermaid-\_r_j0\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_j0\_ .node rect,#chatgpt-mermaid-\_r_j0\_ .node circle,#chatgpt-mermaid-\_r_j0\_ .node ellipse,#chatgpt-mermaid-\_r_j0\_ .node polygon,#chatgpt-mermaid-\_r_j0\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_j0\_ .rough-node .label text,#chatgpt-mermaid-\_r_j0\_ .node .label text,#chatgpt-mermaid-\_r_j0\_ .image-shape .label,#chatgpt-mermaid-\_r_j0\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_j0\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_j0\_ .rough-node .label,#chatgpt-mermaid-\_r_j0\_ .node .label,#chatgpt-mermaid-\_r_j0\_ .image-shape .label,#chatgpt-mermaid-\_r_j0\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_j0\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_j0\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_j0\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_j0\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_j0\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_j0\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_j0\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_j0\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_j0\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_j0\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_j0\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_j0\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_j0\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_j0\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_j0\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_j0\_ .icon-shape,#chatgpt-mermaid-\_r_j0\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_j0\_ .icon-shape p,#chatgpt-mermaid-\_r_j0\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_j0\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_j0\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_j0\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_j0\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_j0\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_j0\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_j0\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_j0\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_j0\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_j0\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_j0\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_j0\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_j0\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_j0\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_j0\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_j0\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_j0\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_j0\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_j0\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_j0\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_j0\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_j0\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_j0\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_j0\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_j0\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_j0\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_j0\_ .node rect,#chatgpt-mermaid-\_r_j0\_ .node circle,#chatgpt-mermaid-\_r_j0\_ .node ellipse,#chatgpt-mermaid-\_r_j0\_ .node polygon,#chatgpt-mermaid-\_r_j0\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_j0\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_j0\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2,2;}#chatgpt-mermaid-\_r_j0\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_j0\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_j0\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}User taps microphoneSpeech recognitionConvert speech to textExtract transaction detailsValidate amount and dateIdentify category and paymentmethodDisplay transaction previewUser confirms?Save to MongoDBEdit transactionUpdate dashboard andanalyticsYesEdit
+
+**Information extracted automatically:**
+
+| Field          | Example                  |
+| -------------- | ------------------------ |
+| Type           | Expense                  |
+| Amount         | ₹500                     |
+| Description    | Groceries                |
+| Category       | Groceries                |
+| Date           | Today                    |
+| Payment method | UPI                      |
+| Account        | Selected/default account |
+| Merchant       | Optional                 |
+| Notes          | Optional                 |
+
+**Voice features:**
+
+- Live microphone recording.
+- Animated audio waveform.
+- Recording duration.
+- Pause/resume where supported.
+- Cancel recording.
+- Speech-to-text preview.
+- Automatic amount detection.
+- Date and time extraction.
+- Category prediction.
+- Payment method detection.
+- Multiple transaction detection.
+- Correction through voice.
+- Manual confirmation.
+- Duplicate transaction warning.
+
+Important: Never silently save uncertain speech recognition results. Show a confirmation preview before committing.
+
+For multilingual support, include English, Hindi, and Hinglish initially. Add additional Indian languages later.
+
+Use browser speech recognition where supported, with a transcription provider fallback. Make manual entry available whenever microphone or speech recognition is unavailable.
+
+## **D. Manual expense management**
+
+[Expense Tracker Mobile App Design Template | Edit with AI](https://images.openai.com/static-rsc-4/weRBd2cuCnY0Oe-IEXm2PRunH7tfMCnVYfLQ7HTmFFvnoGLzbUMiiIGVGFSGfNWY_iuGRwIo9La744lVib8472GHB9XNG5K3w_ObL_-8mwBFR1Aqxqy7jEWcEwCnBkfZAfyanxsllwpW6b98ILHmpIL774TAy9AHX9K2S0089kc?purpose=inline)
+
+[sleek.design](https://sleek.design/templates/expense-tracker?utm_source=chatgpt.com)
+
+Every expense should support:
+
+- Amount.
+- Description.
+- Category and subcategory.
+- Transaction date.
+- Transaction time.
+- Payment method.
+- Financial account.
+- Merchant.
+- Notes.
+- Tags.
+- Receipt image.
+- Attachments.
+- Location (optional).
+- Recurring status.
+- Transaction type.
+- Custom fields where appropriate.
+
+**Transaction operations:**
+
+- Add expense.
+- Edit expense.
+- Delete expense.
+- Duplicate expense.
+- Search transactions.
+- Filter transactions.
+- Sort transactions.
+- Bulk select and delete.
+- Import transactions.
+- Export transactions.
+- Undo recent deletion.
+
+Transaction types:
+
+- Expense.
+- Income.
+- Transfer.
+- Refund.
+- Adjustment.
+
+Transfers must not be counted as income or expenses in financial summaries.
+
+## **E. Income management**
+
+Income tracking should be as comprehensive as expense tracking.
+
+Features:
+
+- Add salary.
+- Freelance income.
+- Business income.
+- Investment income.
+- Interest income.
+- Cashback.
+- Gifts and other income.
+- Voice-based income entry.
+- Recurring income.
+- Income source management.
+- Income history.
+- Monthly income comparison.
+- Income growth charts.
+
+## **F. Categories and subcategories**
+
+Provide default categories, with full customization.
+
+**Food & Dining**
+
+Restaurants, groceries, coffee, delivery
+
+**Transportation**
+
+Fuel, taxi, bus, train, parking
+
+**Shopping**
+
+Clothing, electronics, accessories
+
+**Healthcare**
+
+Medicines, doctors, insurance
+
+**Housing**
+
+Rent, electricity, water, maintenance
+
+**Education**
+
+Courses, books, tuition, fees
+
+**Entertainment**
+
+Movies, gaming, subscriptions
+
+**Other**
+
+Custom expenses and miscellaneous
+
+Also provide:
+
+- Create custom categories.
+- Edit and delete categories.
+- Custom icons and colors.
+- Subcategories.
+- Category budgets.
+- Category-wise reports.
+- Automatic category suggestions.
+
+## **G. Budget management**
+
+[Budget Categories & Saving Goals by Tanguy Desurmont on Dribbble](https://images.openai.com/static-rsc-4/AYXkagRdSqrp0UepgD_4_r8SnjyIYbzCYyeqVl_uwHKW9QTN4P133SgXpC5VKEJnU-xb0waUj73Q4yM5bkapQlVaSupbDwtl9G3Cduh1h_mOQBZiqN7RlI2d0j_ZV-afJEpsqhsYPWmDkT8RzS2eFqYCI77eVYid2vwl_o_9iY8?purpose=inline)
+
+[dribbble.com](https://dribbble.com/shots/23591458-Budget-Categories-Saving-Goals?utm_source=chatgpt.com)
+
+Users should be able to set spending limits.
+
+Features:
+
+- Overall monthly budget.
+- Weekly budget.
+- Daily budget.
+- Category-wise budget.
+- Custom date-range budget.
+- Household budget.
+- Savings target.
+- Budget rollover.
+- Budget history.
+- Budget comparison.
+- Remaining budget calculation.
+- Spending pace indicator.
+- Budget notifications.
+
+Example:
+
+MONTHLY BUDGET
+
+# **₹30,000**
+
+₹18,500 spent
+
+61.7% used
+
+# **₹11,500 left**
+
+**Category budgets**
+
+**Food & Dining**
+
+₹4,500 / ₹6,000
+
+**Transport**
+
+₹2,000 / ₹4,000
+
+**Shopping**
+
+₹8,000 / ₹8,000
+
+Illustrative dashboard data, not a live account.
+
+Budget alerts:
+
+- 50% consumed.
+- 75% consumed.
+- 90% consumed.
+- 100% exceeded.
+- Unusually high spending.
+- Category budget exceeded.
+
+Allow users to customize alert thresholds.
+
+## **H. Financial accounts and wallets**
+
+Users should be able to manage multiple accounts.
+
+Account types:
+
+- Cash.
+- Savings account.
+- Current account.
+- Credit card.
+- Debit card.
+- UPI.
+- Digital wallet.
+- Investment account.
+- Custom account.
+
+Features:
+
+- Add and edit accounts.
+- Opening balance.
+- Current balance.
+- Account-specific transactions.
+- Transfer between accounts.
+- Account statements.
+- Account balance history.
+- Credit card outstanding balance.
+- Credit card billing cycle.
+- Credit card due dates.
+- Account archiving.
+
+Important accounting rule: transfers between a user's accounts must reduce one account and increase another without artificially inflating income or expenses.
+
+## **I. Recurring expenses and bills**
+
+[SubRadar – Subscription Tracker iOS App (SwiftUI + SwiftData) by Mikodes](https://images.openai.com/static-rsc-4/rmuQba6TT7hmuyzxIaYiHkMNrs2sNTQvC7NOVKLlOA84uD7D3HWcXvwt4NVPGdfXq5nX5V14Gru_YUYave4V8nmtv-iPcVBUzzOimMA8wDytJ2NdGP4y11y1tx6EBDVD93JNGsALja-PV23u_kv3Grlx-lWxA_xGKSkoaWP-H44?purpose=inline)
+
+[codecanyon.net](https://codecanyon.net/item/subradar-subscription-tracker-ios-app-swiftui-swiftdata/62104443?utm_source=chatgpt.com)
+
+Features:
+
+- Daily recurring transactions.
+- Weekly recurring transactions.
+- Monthly recurring transactions.
+- Quarterly recurring transactions.
+- Yearly recurring transactions.
+- Custom recurrence.
+- Recurring income.
+- Rent reminders.
+- Electricity bill reminders.
+- Internet bills.
+- Subscription renewals.
+- EMI tracking.
+- Loan repayment tracking.
+- Upcoming payment calendar.
+- Payment due notifications.
+- Pause and resume recurring schedules.
+
+Each recurring transaction should support start date, optional end date, next occurrence, and recurrence rule.
+
+## **J. Advanced financial analytics**
+
+[Spendient — Expense & Income Tracker App](https://images.openai.com/static-rsc-4/NxBQawVcXoIPlEtYu1Sk2nbJNKwSaqZC5CyJMhKURgfdXJl69N5r0Me4_v9ROkSTuAQNEZYslp0QJwlV4ClbIAWtyIfbXv9wbHpoo0nOgPOs3DXQIomzHRmzfNL0aBmPaSzbRPDaQBYMm4ToatMpIATt5h__lEiekox_rYJPvw8?purpose=inline)
+
+[Quicken Classic Business & Personal desktop software | Quicken](https://images.openai.com/static-rsc-4/zl2yjdWY7R_Qhr1K-4mz-41ph31aE2RrFQ3cSqWKVwB--KvuH8m-KQqnOroxztLN_QDDGxyLQ6MpDI-RzCv5CWuzJspUL7oki20kBkP-MwTeEzrmdydeMNRx8JUDy_b5kplLHsHuYLxUj-kuzDpDYMNCs7zw00orEnyi0R77Flw?purpose=inline)
+
+[FireBudget - A Budget App That Feels Like Yours | $39 Buy Once](https://images.openai.com/static-rsc-4/3Vv3xF-BDY5Kq2Xjv4PSrzEPPS8JZ2cmZsrewvboqHPlomu_zWHfy__zb3CTJGm5qh_CS7uraCWTkqaMcJewIctfHJdzI1-b8kxkrdyiWnME3cwL4Tm8GCmTzEvNr8kOdgexmacr02gIMpPkv-r1BpjF3fnnrwULk-QEjI5l5jA?purpose=inline)
+
+15
+
+Create a dedicated Analytics page.
+
+**Analytics modules:**
+
+1. Monthly income vs expenses.
+2. Daily spending trends.
+3. Weekly spending trends.
+4. Monthly spending trends.
+5. Annual spending reports.
+6. Category breakdown.
+7. Subcategory breakdown.
+8. Payment method analysis.
+9. Account-wise analysis.
+10. Merchant-wise analysis.
+11. Average daily spending.
+12. Highest spending day.
+13. Lowest spending day.
+14. Largest transaction.
+15. Savings rate.
+16. Income growth.
+17. Expense growth.
+18. Net worth trend.
+19. Budget performance.
+20. Previous month comparison.
+21. Year-over-year comparison.
+22. Custom date comparison.
+
+Every chart should have:
+
+- Interactive tooltips.
+- Animated transitions.
+- Date filters.
+- Responsive layouts.
+- Drill-down into transactions.
+- Exportable data.
+
+## **K. Search, filters and transaction history**
+
+Features:
+
+- Global transaction search.
+- Search by description.
+- Search by merchant.
+- Search by amount.
+- Search by category.
+- Search by tags.
+- Search by payment method.
+- Date-range filtering.
+- Income/expense filtering.
+- Account filtering.
+- Amount range.
+- Sorting by date, amount, and category.
+- Saved filters.
+- Transaction timeline.
+
+## **L. Receipt scanner and OCR**
+
+[ScanMate – Smart Receipt & Expense Tracker App UI by Soikat Hossain on Dribbble](https://images.openai.com/static-rsc-4/UqHaiYyFGiW9jB0WVpX2_ZBjn5njfxJgY4E80NV5ETqB2u8BUzz4BUUniSbELa5944LSW-KY5l-TXcVVkf7zfyA003IkryTZE3ef_jzOmGzM_M2xAePZ71mYVKAFQaMNMJPDUzGOeaeH4_L9FvgE2iU-S5hLFFaXBWcyLxTtZs4?purpose=inline)
+
+[dribbble.com](https://dribbble.com/shots/26355130-ScanMate-Smart-Receipt-Expense-Tracker-App-UI?utm_source=chatgpt.com)
+
+Users should be able to upload or photograph a receipt.
+
+Automatic extraction:
+
+- Merchant name.
+- Total amount.
+- Tax amount.
+- Date.
+- Currency.
+- Receipt number.
+- Items, when available.
+
+Additional features:
+
+- Receipt image attachment.
+- Crop and rotate.
+- OCR confidence.
+- Manual correction.
+- Duplicate receipt detection.
+- Receipt-to-transaction linking.
+- PDF receipt storage.
+
+Do not assume OCR extraction is always correct; require confirmation for uncertain fields.
+
+## **M. Reports and exports**
+
+Users should be able to generate professional reports.
+
+Report types:
+
+- Monthly expense report.
+- Annual expense report.
+- Income report.
+- Category report.
+- Budget report.
+- Account statement.
+- Cash flow report.
+- Savings report.
+- Custom date report.
+
+Export formats:
+
+- PDF.
+- CSV.
+- Excel (XLSX).
+- JSON backup.
+
+PDF reports should include:
+
+- SpendWise branding.
+- User name.
+- Reporting period.
+- Total income.
+- Total expenses.
+- Net savings.
+- Category breakdown.
+- Charts.
+- Transaction details.
+- Generated date.
+
+## **N. Financial goals and savings**
+
+Features:
+
+- Create savings goals.
+- Goal name and description.
+- Target amount.
+- Current saved amount.
+- Target date.
+- Progress percentage.
+- Monthly contribution.
+- Goal history.
+- Multiple savings goals.
+- Goal completion notifications.
+- Savings milestones.
+
+Example goals:
+
+- New laptop.
+- Emergency fund.
+- Vacation.
+- New phone.
+- Education.
+
+## **O. Notifications and reminders**
+
+- Budget alerts.
+- Upcoming bill reminders.
+- Recurring transaction reminders.
+- Savings goal reminders.
+- Unusual spending alerts.
+- Weekly financial summaries.
+- Monthly financial summaries.
+- Missed transaction reminders.
+- Optional daily spending summary.
+
+Provide notification preferences and quiet hours.
+
+## **P. Data import and backup**
+
+- Import CSV.
+- Import XLSX.
+- Import JSON backup.
+- Column mapping.
+- Duplicate detection.
+- Import preview.
+- Import validation.
+- Error reporting.
+- Export all personal data.
+- Cloud synchronization.
+- Backup restoration.
+- Account deletion with data removal.
+
+Never import a transaction directly without allowing users to preview the import and resolve duplicates.
+
+# **3. Apple-inspired UI/UX design system**
+
+This should not look like a typical Bootstrap finance dashboard. It should feel like a carefully designed native Apple application.
+
+[The archive — Archify](https://images.openai.com/static-rsc-4/2qEjQgpaA2c6HHC-PThNd25XyL8_cdIfA6QJMpvnRUTLHmJXTK0HZiih_cJu4HMZQraNOsYGz33mUewTO9t7p4dgdi6-3IbSayMCJiCpn1XacHNC6dKL9VNjbe1cL3NnsFmy20i6dfH6YHB5vHwYmxGgfo1Va8RrMjbGfpx6As4?purpose=inline)
+
+[Frosted glass ui design :: Behance](https://images.openai.com/static-rsc-4/ZBjL2Y_BlaP8w_2SsgR7Z7T8PJeZ06jDkm76hMga8QJ73XeqT44V_y7IqWBHe3mTVAlkDpLY-fSmuUx0IizkAA4MlVgiH3Xg23OGez6xd6Ja3Q4DCF2FV9wekHk1YMMA7eoD5nxKE_ekAg7q7OUU78y6F9yGnHPFiv0FFtkQOQs?purpose=inline)
+
+[Personal finance dashboard with cash flow, spending plans and savings goals](https://images.openai.com/static-rsc-4/uumbogLcQ1iO1Q09YvPpZmHHs7vm6a4-YUwd3D4e2Ou3joFf6RsaqinjsRUrNZcDQ437o5q5MqhJc_I7XDD4GNw4POdM5rnNvoE8mjyM9Omt9zB3NXMayc0-nnEKXWcZmCEXsE7lCD3vSUmxjwU4xbBi9GYf_PQhPC9BFrJjzJtwjOSr1tin8eppT26RoHUD?purpose=inline)
+
+[Minimal & Modern Finance Dashboard UI by Abdullah Arshad on Dribbble](https://images.openai.com/static-rsc-4/Sh-lUtFfMMFue9ojthw70CrEKx9GmZwTvi7WxxqTy2E78xzbJMJ6XwJc039yhdDPIW8XcBN52CbbGzbbHMbnou05rsIS41_z-WEJFWBWHxXuX5_reuMOo8TS5NkAWkNQE9ToFnxPfe20vZfWNWxzywkzSnw9QF2SFTRm4Gufj6A?purpose=inline)
+
+14
+
+## **Color palette — SpendWise**
+
+The identity should use deep midnight blue for trust, soft mint for positive financial activity, and restrained warm red for expenses and warnings.
+
+| Purpose          | Color     |
+| ---------------- | --------- |
+| Primary          | `#182C2A` |
+| Secondary        | `#607C74` |
+| Accent           | `#A8E6CF` |
+| Background light | `#F6F8F6` |
+| Surface          | `#FFFFFF` |
+| Text primary     | `#172421` |
+| Text secondary   | `#82918A` |
+| Income           | `#16A36A` |
+| Expense          | `#E66B68` |
+| Warning          | `#E9A23B` |
+| Dark background  | `#101917` |
+
+Support both light and dark modes.
+
+## **Visual design rules**
+
+- SF Pro-inspired typography; use a properly licensed system font or Inter.
+- Large financial numbers.
+- Generous whitespace.
+- Rounded cards (18–26px).
+- Subtle borders.
+- Soft shadows.
+- Frosted glass for selected overlays.
+- Native-feeling bottom navigation on mobile.
+- Minimal iconography using Lucide.
+- Consistent spacing and alignment.
+- Smooth skeleton loading.
+- Beautiful empty states.
+- Haptic feedback on supported mobile devices.
+
+## **Main application navigation**
+
+**SpendWise**
+
+# **Good evening!**
+
+YOUR TOTAL BALANCE
+
+# **₹84,250.00**
+
+Income
+
+## **₹45,000**
+
+Expenses
+
+## **₹18,500**
+
+**Recent transactions**
+
+**Lunch**
+
+Food & Dining
+
+**−₹250**
+
+**Salary**
+
+Income
+
+**+₹45,000**
+
+**Petrol**
+
+Transport
+
+**−₹800**
+
+Illustrative SpendWise mobile dashboard mockup.
+
+## **Application pages**
+
+| Page            | Main contents                                |
+| --------------- | -------------------------------------------- |
+| Landing         | Product introduction, features, Google login |
+| Onboarding      | Currency, profile, budget setup              |
+| Dashboard       | Balance, overview, charts                    |
+| Transactions    | Complete transaction history                 |
+| Add transaction | Manual and voice entry                       |
+| Voice assistant | Microphone and recognition                   |
+| Budgets         | Spending limits and alerts                   |
+| Analytics       | Advanced reports and charts                  |
+| Accounts        | Wallets and bank accounts                    |
+| Recurring       | Subscriptions and bills                      |
+| Categories      | Custom categories                            |
+| Goals           | Savings targets                              |
+| Calendar        | Daily transactions and bills                 |
+| Reports         | PDF, CSV, Excel exports                      |
+| Notifications   | Alerts and preferences                       |
+| Profile         | User information                             |
+| Settings        | Themes, currency, privacy, security          |
+
+## **Smooth animation specifications**
+
+Use GSAP and Framer Motion for complementary purposes.
+
+| Element          | Animation                     |
+| ---------------- | ----------------------------- |
+| Page navigation  | Smooth transitions            |
+| Dashboard cards  | Fade + slight upward movement |
+| Balance          | Animated number count-up      |
+| Charts           | Smooth progressive reveal     |
+| Transaction list | Staggered entry               |
+| Add expense      | Spring-based modal            |
+| Microphone       | Pulsing ring and waveform     |
+| Voice processing | Animated listening state      |
+| Budget bars      | Animated progress             |
+| Buttons          | Subtle scale and hover        |
+| Theme switching  | Smooth color interpolation    |
+| Navigation       | Shared layout transitions     |
+| Loading          | Shimmer skeleton              |
+
+Performance requirements:
+
+- Target 60 FPS on supported devices.
+- Respect `prefers-reduced-motion`.
+- Avoid excessive blur and GPU-heavy animations.
+- Do not block user interactions while animations run.
+- Use GSAP only where timeline orchestration adds value; avoid competing animation ownership on the same element.
+
+# **4. Technology stack**
+
+Recommended architecture for SpendWise:
+
+## **Frontend**
+
+[Making a custom 404 page in Next.js - DEV Community](https://images.openai.com/static-rsc-4/bLlalbNp6jrlR_MDbXrZboKQVewUYbl540tPaxrKHfeYhkUuIbcY24EuZwqdvoz2T6syE51AVhW2nzEAnbXMhFU1S9FS9hfRUHcmE0rqe4-MftFGYbc3hxELPbunRQ4RO1h7brQUYFBkCbuY4CGkHzzUDPnQR728ILI1Y17qp2M?purpose=inline)
+
+**Next.js + React + TypeScript**
+
+App framework and frontend
+
+[Tailwind CSS Logo PNG Vector (AI,  SVG) Free Download](https://images.openai.com/static-rsc-4/hCunqWZtSTQOp6kyRy6etYyXPd4hgXgCzyX8xJ4lU5Afpi5X5R1-IRiOZnp4l7GyJ7cfpvqnsgI1Enss4MD3W12uAfvVfaNzZix938uaP-BA39hy-D_Y-glDNRx_NI09r3_Uhr1FI5ooexE7ImJgRF7zHMNC14HvZapPIE6qTkI?purpose=inline)
+
+**Tailwind CSS**
+
+Responsive styling
+
+[Framer Motion (@framermotion) on X](https://images.openai.com/static-rsc-4/LQze_cMO7rEHhaLZJvFcanTeJxYiBDmf75xl3iR-sN4t83Kt2RD3O04QBnd9IX95Aaa7H9Q0JNB9Dp6q7bXeZuM3YhWbYWTv8I03XpYdoSw-ynPXhqZ4nplNkzl1bW6QML1QJl0-v0JGL8oREwAiEueIY4TG-IX9pJU8A6hirC8?purpose=inline)
+
+**Motion (Framer Motion) + GSAP**
+
+Micro-interactions and complex animations
+
+[Factory Dashboard | Flow2Code](https://images.openai.com/static-rsc-4/grBE8W-6GtzD8sffBTGpS-bUD2FHGqvVFhzmKpFW0X6-eMqswft7Y6IuHAma6bAEWFTFy6h1_rUhNiTsN4IJk_b0ibDfxjOQd3uQSLXTghR_wtzB51N4NEF7qp1Z7EDKAlwOQ0t8jukib6yYuY7yTgxzd1u1eDfncOiyS6wqYjc?purpose=inline)
+
+**Recharts**
+
+Financial charts
+
+## **Backend**
+
+[Order in which task execute when we compte i/o operation, event loop, timers, microtasks and why in Nodejs? | by Himanshu Joshi | Medium](https://images.openai.com/static-rsc-4/3ZGTUp11PWBfUHIonXeo3ReQPu2wc9Rk02B_mv-v0080lppLxJxrAEzICP3DK25FK4A6jYWAozI_Jyqo-hjtg7KltI9jQ2i9Qix9w8XWz-W-HgpyWTGmB873A-9dY3NTgbFi-_7Tv8VJ0U5Z9PTqF-nWBLRQqzQVuOOxE-n2B9Y?purpose=inline)
+
+**Node.js + TypeScript**
+
+API and business logic
+
+[Top 8 MongoDB GUIs to Use in 2025 (Free and Paid)| Hevo Data](https://images.openai.com/static-rsc-4/iafSGBCElCiMU6RXY_cUzHkm-YPQ3dVJod1eJNseWGARJCBKi-UHOSENz0NOS_venOKwh2CCHFMh6Yuzafd2JRTDieOhzvK-fV8rRhUZrkYIPgTKp7XNlGm5O3lKdB19-agKz0FeHRce8YUUwLkVFOOfojfeM0kOOoxBsBAssf0?purpose=inline)
+
+**MongoDB Atlas + Mongoose**
+
+Cloud database and document models
+
+[Como usar app autenticador? Google Authenticator, Microsoft e outros | Seguranca](https://images.openai.com/static-rsc-4/-MgNDgUgpIFatBm7lpr8-i6frC054rNBH4Bm32pb4RzijJn8WI7hUuYFPKUnYQtnmecSHZWOE_nd3oitQdob7tZp5USlJjJk2GO7F-sZe9KK_heDKL76ma0BS56h6vnRtw_mI3BhosCLuz8RdLArCwidU7E2p8kdrqyxtVCrGbE?purpose=inline)
+
+**Google OAuth 2.0**
+
+Authentication
+
+## **Voice, documents and infrastructure**
+
+- Speech recognition: Web Speech API where supported, with server-side transcription fallback.
+- Voice extraction: structured transaction parser with schema validation.
+- Receipt OCR: Google Cloud Vision or an equivalent OCR service.
+- PDF generation: PDFKit or React PDF.
+- Excel: ExcelJS.
+- Notifications: Web Push API.
+- Validation: Zod.
+- API documentation: OpenAPI.
+- Testing: Vitest + Playwright.
+
+## **5. System architecture**
+
+\#chatgpt-mermaid-\_r_q4\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_q4\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_q4\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_q4\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_q4\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_q4\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_q4\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_q4\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_q4\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_q4\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_q4\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_q4\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_q4\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_q4\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-\_r_q4\_ p{margin:0;}#chatgpt-mermaid-\_r_q4\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_q4\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_q4\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_q4\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_q4\_ .label text,#chatgpt-mermaid-\_r_q4\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_q4\_ .node rect,#chatgpt-mermaid-\_r_q4\_ .node circle,#chatgpt-mermaid-\_r_q4\_ .node ellipse,#chatgpt-mermaid-\_r_q4\_ .node polygon,#chatgpt-mermaid-\_r_q4\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_q4\_ .rough-node .label text,#chatgpt-mermaid-\_r_q4\_ .node .label text,#chatgpt-mermaid-\_r_q4\_ .image-shape .label,#chatgpt-mermaid-\_r_q4\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_q4\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_q4\_ .rough-node .label,#chatgpt-mermaid-\_r_q4\_ .node .label,#chatgpt-mermaid-\_r_q4\_ .image-shape .label,#chatgpt-mermaid-\_r_q4\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_q4\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_q4\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_q4\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_q4\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_q4\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_q4\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_q4\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_q4\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_q4\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_q4\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_q4\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_q4\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_q4\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_q4\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_q4\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_q4\_ .icon-shape,#chatgpt-mermaid-\_r_q4\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_q4\_ .icon-shape p,#chatgpt-mermaid-\_r_q4\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_q4\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_q4\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_q4\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_q4\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_q4\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_q4\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_q4\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_q4\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_q4\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_q4\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_q4\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_q4\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_q4\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_q4\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_q4\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_q4\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_q4\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_q4\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_q4\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_q4\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_q4\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_q4\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_q4\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_q4\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_q4\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_q4\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_q4\_ .node rect,#chatgpt-mermaid-\_r_q4\_ .node circle,#chatgpt-mermaid-\_r_q4\_ .node ellipse,#chatgpt-mermaid-\_r_q4\_ .node polygon,#chatgpt-mermaid-\_r_q4\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_q4\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_q4\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2,2;}#chatgpt-mermaid-\_r_q4\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_q4\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_q4\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}User - Desktop / MobileNext.js FrontendGoogle OAuth AuthenticationBackend APIVoice RecognitionTransaction ExtractionValidation & Business LogicMongoDB AtlasFinancial Analytics EngineReceipt OCR ServiceNotification ServicePDF / CSV / XLSX Export
+
+**Architecture requirements:**
+
+- Keep database access on the server.
+- Separate authentication, transaction, budget, and analytics modules.
+- Use user-scoped database queries.
+- Validate all incoming transaction data.
+- Use pagination for transaction history.
+- Implement centralized error handling.
+- Implement audit events for sensitive operations.
+- Keep API secrets in environment variables.
+- Never expose MongoDB credentials or OAuth client secrets in the frontend.
+
+# **6. MongoDB database design**
+
+Use MongoDB Atlas with Mongoose.
+
+Create the following collections:
+
+| Collection             | Purpose                                 |
+| ---------------------- | --------------------------------------- |
+| users                  | User profiles and preferences           |
+| accounts               | Bank accounts and wallets               |
+| transactions           | Income, expenses and transfers          |
+| categories             | Default and custom categories           |
+| budgets                | Overall and category budgets            |
+| recurring_transactions | Recurring payment schedules             |
+| savings_goals          | Financial goals                         |
+| merchants              | Merchant records                        |
+| receipts               | Receipt metadata and storage references |
+| notifications          | Alerts and reminders                    |
+| subscriptions          | Subscription tracking                   |
+| debts                  | Loans and repayment tracking            |
+| import_jobs            | Import history and processing status    |
+| audit_logs             | Security-sensitive activity             |
+
+### **Important schema fields**
+
+**users**
+
+```typescript
+{
+  googleId: string;
+  email: string;
+  name: string;
+  avatar?: string;
+  currency: string;
+  timezone: string;
+  theme: "light" | "dark" | "system";
+  onboardingCompleted: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+```
+
+**transactions**
+
+```typescript
+{
+  userId: ObjectId;
+  accountId: ObjectId;
+  type: "income" | "expense" | "transfer"
+      | "refund" | "adjustment";
+  amount: number;
+  currency: string;
+  description: string;
+  categoryId?: ObjectId;
+  subcategoryId?: ObjectId;
+  merchant?: string;
+  paymentMethod?: string;
+  transactionDate: Date;
+  notes?: string;
+  tags: string[];
+  receiptIds: ObjectId[];
+  source: "manual" | "voice" | "import" | "recurring";
+  recurringId?: ObjectId;
+  transferGroupId?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+```
+
+**budgets**
+
+```typescript
+{
+  userId: ObjectId;
+  name: string;
+  amount: number;
+  currency: string;
+  categoryId?: ObjectId;
+  period: "daily" | "weekly" | "monthly" | "yearly" | "custom";
+  startDate: Date;
+  endDate?: Date;
+  rolloverEnabled: boolean;
+  alertThresholds: number[];
+  createdAt: Date;
+}
+```
+
+**accounts**
+
+```typescript
+{
+  userId: ObjectId;
+  name: string;
+  type: string;
+  currency: string;
+  openingBalance: number;
+  archived: boolean;
+  createdAt: Date;
+}
+```
+
+**Important financial engineering rules:**
+
+1. Store money as integer minor units (for INR, paise) or use a decimal-safe representation. Do not use floating-point arithmetic for financial calculations.
+2. Every document must be scoped to its owner.
+3. Add compound indexes on `userId`, `transactionDate`, `categoryId`, and other frequently filtered fields.
+4. Validate transaction amounts and currencies.
+5. Implement transactions using MongoDB sessions where multiple account records must be updated atomically.
+6. Derive balances from the opening balance and transaction ledger rather than maintaining multiple conflicting balance sources.
+7. Make recurring transaction generation idempotent to prevent duplicate entries.
+
+# **7. Backend API specification**
+
+Use REST APIs with consistent JSON responses.
+
+| Method | Endpoint                  | Function                    |
+| ------ | ------------------------- | --------------------------- |
+| GET    | `/api/auth/me`            | Get current user            |
+| POST   | `/api/auth/logout`        | Logout                      |
+| GET    | `/api/dashboard`          | Dashboard summary           |
+| GET    | `/api/transactions`       | List transactions           |
+| POST   | `/api/transactions`       | Create transaction          |
+| GET    | `/api/transactions/:id`   | Transaction details         |
+| PATCH  | `/api/transactions/:id`   | Update transaction          |
+| DELETE | `/api/transactions/:id`   | Delete transaction          |
+| POST   | `/api/voice/transcribe`   | Transcribe voice            |
+| POST   | `/api/voice/parse`        | Extract transaction fields  |
+| POST   | `/api/receipts/scan`      | Extract receipt information |
+| GET    | `/api/categories`         | Get categories              |
+| POST   | `/api/categories`         | Create category             |
+| GET    | `/api/budgets`            | Get budgets                 |
+| POST   | `/api/budgets`            | Create budget               |
+| GET    | `/api/accounts`           | Get accounts                |
+| POST   | `/api/accounts`           | Create account              |
+| GET    | `/api/analytics/overview` | Financial analytics         |
+| GET    | `/api/reports/export`     | Generate report             |
+| GET    | `/api/goals`              | Get savings goals           |
+| POST   | `/api/goals`              | Create savings goal         |
+| GET    | `/api/recurring`          | Get recurring entries       |
+| POST   | `/api/import`             | Import transactions         |
+| GET    | `/api/notifications`      | Get notifications           |
+
+All endpoints must:
+
+- Authenticate the user.
+- Validate request bodies.
+- Enforce ownership.
+- Return appropriate HTTP status codes.
+- Apply rate limiting.
+- Log server-side errors without leaking sensitive information.
+
+# **8. Voice intelligence — detailed implementation**
+
+The voice experience deserves its own engineering specification.
+
+## **Transaction extraction format**
+
+For a spoken sentence, the parser should return structured JSON:
+
+```json
+{
+  "type": "expense",
+  "amount": 25000,
+  "currency": "INR",
+  "description": "Lunch at restaurant",
+  "category": "Food & Dining",
+  "paymentMethod": "UPI",
+  "transactionDate": "2026-12-24",
+  "confidence": 0.96,
+  "requiresConfirmation": true
+}
+```
+
+Here `25000` represents ₹250.00 in paise.
+
+**Voice processing rules:**
+
+- Support rupees, paise, and common spoken amount formats.
+- Understand Hindi, English, and Hinglish.
+- Recognize past dates such as yesterday and last Monday.
+- Understand income versus expenses.
+- Recognize payment methods when mentioned.
+- Support corrections like "Actually, make that 300."
+- Ask for missing amounts instead of inventing them.
+- Handle ambiguous statements without saving.
+- Support multiple expenses in a single recording.
+- Detect possible duplicate entries.
+
+**Example:**
+
+User: "Yesterday I spent 300 on dinner and 100 on tea."
+
+SpendWise should produce two separate transaction previews.
+
+Do not let an LLM independently decide financial values without validation. The parser should use strict schemas, deterministic validation, and explicit user confirmation.
+
+# **9. Security and privacy requirements**
+
+Since SpendWise stores sensitive financial information, security is essential.
+
+- Google OAuth with secure session management.
+- HTTP-only, Secure, SameSite cookies.
+- CSRF protection where applicable.
+- Rate limiting on authentication and voice endpoints.
+- MongoDB network access restrictions.
+- Encryption in transit using HTTPS/TLS.
+- Encryption at rest through the database provider.
+- Strict server-side authorization.
+- Input validation and output sanitization.
+- Secure receipt storage with access controls.
+- No financial details in application logs.
+- No public receipt URLs.
+- User-controlled data export.
+- Permanent account deletion workflow.
+- Audit logging for important account changes.
+
+Never request bank passwords, UPI PINs, card CVVs, or OTPs.
+
+**Privacy principle:** SpendWise is a manual-entry and voice-entry expense tracker, not an automatic bank transaction aggregator. Do not claim real-time bank or UPI synchronization unless a separately authorized financial-data integration is implemented.
+
+# **10. Deployment architecture**
+
+Recommended deployment:
+
+| Component        | Platform                            |
+| ---------------- | ----------------------------------- |
+| Frontend         | Vercel                              |
+| Backend API      | Render or Vercel serverless         |
+| Database         | MongoDB Atlas                       |
+| Authentication   | Google Cloud Console                |
+| Receipt storage  | Cloudinary or S3-compatible storage |
+| Error monitoring | Sentry                              |
+| Source control   | GitHub                              |
+
+My recommendation is to start with a Next.js full-stack application on Vercel, using MongoDB Atlas. This reduces deployment complexity. Move long-running transcription, OCR, or scheduled processing into separate workers if necessary.
+
+## **Environment variables**
+
+```env
+MONGODB_URI=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URI=
+SESSION_SECRET=
+
+NEXT_PUBLIC_APP_URL=
+
+VOICE_TRANSCRIPTION_API_KEY=
+OCR_API_KEY=
+
+STORAGE_ACCESS_KEY=
+STORAGE_SECRET_KEY=
+STORAGE_BUCKET=
+```
+
+Never commit `.env` files to GitHub.
+
+# **11. Additional premium features**
+
+These features will make SpendWise more complete and competitive.
+
+| Feature            | Description                              |
+| ------------------ | ---------------------------------------- |
+| Net worth tracker  | Assets minus liabilities                 |
+| Debt manager       | Track loans and repayments               |
+| EMI calculator     | Calculate installment schedules          |
+| Financial calendar | Visualize spending and upcoming payments |
+| Merchant insights  | Understand where money goes              |
+| Spending patterns  | Identify recurring spending habits       |
+| Refund tracking    | Track expected and received refunds      |
+| Tax categories     | Organize tax-related expenses            |
+| Multi-currency     | Track foreign currency transactions      |
+| Shared expenses    | Split household expenses                 |
+| Multiple profiles  | Personal and business finances           |
+| Data backup        | Download and restore backups             |
+| Offline mode       | Queue changes and synchronize later      |
+| PWA support        | Install SpendWise on supported devices   |
+
+## **12. Performance and quality requirements**
+
+- Initial dashboard should load quickly.
+- Paginate large transaction lists.
+- Cache suitable dashboard aggregates.
+- Avoid unnecessary API calls.
+- Lazy-load analytics and report modules.
+- Use optimistic UI updates carefully, with rollback on failures.
+- Support mobile, tablet, and desktop layouts.
+- Support accessibility and keyboard navigation.
+- Provide clear loading, error, and empty states.
+- Maintain data consistency across multiple devices.
+- Test financial calculations with edge cases.
+
+# **13. Suggested project structure**
+
+```plaintext
+spendwise/
+├── public/
+│   ├── icons/
+│   ├── images/
+│   └── fonts/
+├── src/
+│   ├── app/
+│   │   ├── (auth)/
+│   │   ├── (dashboard)/
+│   │   │   ├── dashboard/
+│   │   │   ├── transactions/
+│   │   │   ├── analytics/
+│   │   │   ├── budgets/
+│   │   │   ├── accounts/
+│   │   │   ├── recurring/
+│   │   │   ├── goals/
+│   │   │   ├── calendar/
+│   │   │   ├── reports/
+│   │   │   └── settings/
+│   │   └── api/
+│   ├── components/
+│   │   ├── ui/
+│   │   ├── dashboard/
+│   │   ├── transactions/
+│   │   ├── voice/
+│   │   ├── charts/
+│   │   └── layout/
+│   ├── hooks/
+│   ├── lib/
+│   │   ├── mongodb/
+│   │   ├── auth/
+│   │   ├── validation/
+│   │   └── calculations/
+│   ├── models/
+│   ├── services/
+│   ├── types/
+│   └── utils/
+├── tests/
+├── .env.example
+├── package.json
+└── README.md
+```
+
+# **14. Definition of done**
+
+The application is not complete just because the dashboard looks attractive.
+
+These are the required acceptance criteria:
+
+- Google login works.
+- User data is isolated between accounts.
+- Users can add, edit, and delete transactions.
+- Voice recognition creates accurate transaction previews.
+- Users can correct voice-extracted data.
+- Confirmed voice entries save to MongoDB.
+- Dashboard calculations update correctly.
+- Transfers do not inflate income or expenses.
+- Budgets calculate remaining spending correctly.
+- Recurring transactions do not duplicate.
+- Analytics match actual transaction records.
+- Receipt scanning supports manual correction.
+- PDF, CSV, and Excel exports work.
+- Light and dark themes work.
+- Mobile and desktop layouts work.
+- Loading and error states are implemented.
+- Account deletion removes associated user data.
+- Security and authorization tests pass.
+
+# **15. Final vibe-coding implementation instruction**
+
+Use the following as the main project brief in Cursor, Codex, Antigravity, or another coding agent.
+
+# Build SpendWise — Premium Apple-Inspired Expense Tracker
+
+Build a complete, production-oriented personal finance application named **SpendWise**.
+
+## Product vision
+
+SpendWise is an intelligent expense tracker with a beautiful Apple-inspired interface, smooth animations, Google authentication, MongoDB Atlas cloud storage, and voice-powered transaction creation.
+
+The application must be fully functional. Do not build a static dashboard, fake analytics, decorative buttons, or non-working demo interactions.
+
+## Technology stack
+
+- Next.js + React + TypeScript
+- Tailwind CSS
+- Framer Motion / Motion
+- GSAP
+- Lucide React
+- Recharts
+- Node.js backend
+- MongoDB Atlas + Mongoose
+- Google OAuth 2.0
+- Zod validation
+- Speech recognition with transcription fallback
+- Receipt OCR
+- PDFKit / React PDF
+- ExcelJS
+- Vitest + Playwright
+
+## Design direction
+
+Create a premium Apple-inspired design language.
+
+Use:
+
+- Midnight green `#182C2A`
+- Soft mint `#A8E6CF`
+- Background `#F6F8F6`
+- White surfaces
+- Muted grey typography
+- Emerald income indicators
+- Restrained coral expense indicators
+
+Implement light and dark themes, elegant typography, generous whitespace, soft shadows, refined borders, rounded cards, tasteful glass effects, and fluid page transitions.
+
+The application should feel like a polished native financial product, not a generic admin template.
+
+Use responsive desktop side navigation and mobile bottom navigation.
+
+## Required functionality
+
+1. Google authentication and secure user sessions.
+2. Complete financial dashboard.
+3. Income and expense management.
+4. Voice-based expense and income creation.
+5. Automatic speech transcription and transaction extraction.
+6. Hindi, English, and Hinglish support.
+7. Transaction confirmation and editing.
+8. Multiple financial accounts and wallets.
+9. Account-to-account transfers.
+10. Custom categories and subcategories.
+11. Daily, weekly, monthly, and yearly budgets.
+12. Budget alerts and notifications.
+13. Recurring transactions and bills.
+14. Subscription tracking.
+15. Savings goals.
+16. Debt and EMI tracking.
+17. Financial analytics and interactive charts.
+18. Merchant and payment-method analytics.
+19. Search, filters, sorting, and transaction history.
+20. Receipt scanning and OCR.
+21. PDF, CSV, XLSX, and JSON exports.
+22. Financial calendar.
+23. Net worth tracking.
+24. Multi-currency support.
+25. Import and backup management.
+26. User preferences and privacy controls.
+27. Dark mode and light mode.
+28. PWA support and offline transaction queuing.
+
+## Voice entry requirements
+
+The voice interface must be one of the most polished parts of the application.
+
+Provide an animated microphone, recording waveform, live transcription, processing state, structured transaction preview, confidence indicators, and confirmation/edit controls.
+
+Example:
+
+User: "I spent 250 rupees on lunch using UPI."
+
+Extract:
+
+- Type: Expense
+- Amount: ₹250
+- Category: Food & Dining
+- Description: Lunch
+- Payment: UPI
+- Date: Today
+
+Allow users to edit any extracted field before saving.
+
+Never silently save uncertain speech recognition results.
+
+## Database requirements
+
+Use MongoDB Atlas with properly designed Mongoose models for:
+
+- Users
+- Transactions
+- Accounts
+- Categories
+- Budgets
+- Recurring transactions
+- Savings goals
+- Merchants
+- Receipts
+- Notifications
+- Subscriptions
+- Debts
+- Import jobs
+- Audit logs
+
+Every financial record must be associated with its authenticated owner.
+
+Use integer minor currency units or decimal-safe arithmetic. Implement correct transfer accounting, validation, indexing, and idempotent recurring transactions.
+
+## Animation requirements
+
+Use Framer Motion for UI interactions and transitions.
+
+Use GSAP for complex coordinated animations and timeline-based effects.
+
+Implement:
+
+- Animated dashboard cards.
+- Balance count-up.
+- Smooth chart rendering.
+- Staggered transaction lists.
+- Animated budget progress.
+- Microphone waveform.
+- Smooth modals and drawers.
+- Subtle button interactions.
+- Page transitions.
+- Theme transitions.
+
+Respect reduced-motion preferences and maintain good performance.
+
+## Engineering requirements
+
+- Build real APIs and database integration.
+- Implement Google OAuth securely.
+- Keep secrets on the server.
+- Implement ownership authorization on every protected endpoint.
+- Use proper request validation.
+- Implement loading, error, empty, and success states.
+- Implement pagination and filtering.
+- Use real financial calculations.
+- Do not use hardcoded financial values in production UI.
+- Do not create fake transactions to make charts appear populated.
+- Do not implement fake bank synchronization.
+- Add automated tests for financial calculations, voice extraction, transfers, recurring payments, and authorization.
+
+## Development requirements
+
+Build the entire application as one cohesive product with all specified modules integrated.
+
+Do not divide the deliverable into Phase 1, Phase 2, or future-only modules.
+
+Prioritize a complete, usable implementation over decorative features.
+
+Create reusable components, clean architecture, maintainable code, responsive layouts, proper documentation, database indexes, environment configuration, and deployment instructions.
+
+All buttons, controls, navigation items, forms, charts, filters, and dialogs must have their intended functionality.
+
+Before declaring completion:
+
+1. Run TypeScript checks.
+2. Run linting.
+3. Run unit tests.
+4. Run integration tests.
+5. Test Google authentication.
+6. Test MongoDB persistence.
+7. Test voice transaction creation.
+8. Test financial calculations.
+9. Test mobile responsiveness.
+10. Fix all critical errors.
+
+**Final objective:** Deliver SpendWise as a beautiful, reliable, fully functional, Apple-inspired personal finance application that makes recording and understanding expenses effortless.
+
+## **My recommendation before you start**
+
+One important product decision: make voice entry the signature feature, not just an additional microphone button.
+
+A user should be able to open SpendWise, speak naturally, confirm the transaction, and return to the dashboard in a few seconds.
+
+Also, start with a responsive Next.js PWA architecture. You can deploy it on Vercel and later package it for Android if you want a Play Store app.
+
+That gives you a complete web product without having to maintain separate frontend codebases initially.

@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">SpendWise</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_ledger">Ledger</string>
+    <string name="nav_voice">Voice</string>
+    <string name="nav_insights">Insights</string>
+    <string name="nav_more">More</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="continue_offline">Continue Offline (Local Vault)</string>
+    <string name="sync_now">Sync Now</string>
+    <string name="voice_offline_badge">Offline On-Device</string>
+    <string name="voice_saved_english_note">Saved in English</string>
+    <string name="cd_toggle_balance">Toggle balance visibility</string>
+    <string name="cd_voice_entry">Open voice expense entry</string>
+    <string name="cd_add_transaction">Add transaction</string>
+    <string name="cd_sync_status">MongoDB cloud sync status</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_scan_receipt">Scan receipt image</string>
+    <string name="quick_voice_tile_label">SpendWise Mic</string>
+    <string name="quick_voice_tile_subtitle">Tap to log</string>
+    <string name="quick_voice_shortcut_short">Voice Expense</string>
+    <string name="quick_voice_shortcut_long">Voice Add Expense</string>
+    <string name="widget_voice_title">Tap to speak</string>
+    <string name="widget_voice_subtitle">EN • HI • MR offline</string>
+    <string name="widget_voice_description">1-tap offline voice popup to log expenses in SpendWise.</string>
+</resources>

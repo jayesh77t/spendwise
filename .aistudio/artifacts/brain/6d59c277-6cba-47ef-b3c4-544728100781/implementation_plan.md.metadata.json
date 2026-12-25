@@ -1,0 +1,6 @@
+{
+  "summary":  "Focused plan to fix the Vercel TypeScript build failure (TS2367 in the database readiness guard) and remove the unnecessary catch-all rewrite causing Vercel's backend routing warning.",
+  "updatedAt":  "2026-12-25T13:58:03.020504671Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

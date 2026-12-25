@@ -1,0 +1,6 @@
+{
+  "name": "SpendWise",
+  "description": "Apple-inspired personal finance and expense tracker with strictly offline English, Hindi, and Marathi voice recognition and translation saved in English, backed by Google Sign-In and Cloud Firestore.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
