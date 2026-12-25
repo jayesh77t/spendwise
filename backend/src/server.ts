@@ -367,8 +367,14 @@ app.post("/api/auth/google", authLimiter, requireDatabase, async (req, res) => {
 
     await AuditLogModel.create({ userId: user._id, action: "AUTH_GOOGLE_LOGIN" });
     issueAuthResponse(res, user);
-  } catch {
-    res.status(401).json({ error: "Google token verification failed" });
+  } catch (err: any) {
+    const raw = String(err?.message || "").toLowerCase();
+    const detail = raw.includes("audience") || raw.includes("recipient")
+      ? "Google token audience mismatch — ensure GOOGLE_WEB_CLIENT_ID on Vercel matches the Android app exactly."
+      : raw.includes("expired") || raw.includes("used too late")
+        ? "Google sign-in token expired. Please try again."
+        : "Google token verification failed on the server.";
+    res.status(401).json({ error: detail });
   }
 });
 
