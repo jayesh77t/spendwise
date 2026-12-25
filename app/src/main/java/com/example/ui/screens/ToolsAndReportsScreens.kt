@@ -599,7 +599,15 @@ fun VoicePacksScreen(
     onDelete: (String) -> Unit,
 ) {
     var testPhrase by remember { mutableStateOf("मी आज भाजीसाठी UPI ने १८० रुपये दिले") }
-    val preview = remember(testPhrase) { OfflineVoiceParser.parse(testPhrase, SpokenLang.AUTO) }
+    var preview by remember { mutableStateOf<com.example.voice.VoiceParseResult?>(null) }
+
+    LaunchedEffect(testPhrase, state.categories) {
+        val currentPhrase = testPhrase
+        val currentCats = state.categories
+        preview = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            OfflineVoiceParser.parse(currentPhrase, SpokenLang.AUTO, categories = currentCats)
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubScreenTopBar("Offline Voice & Translation", onBack)
@@ -639,13 +647,18 @@ fun VoicePacksScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(Modifier.height(10.dp))
-                    Text("Detected: ${preview.detectedLanguage.uppercase()} • Source: ${preview.translationSource}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                    Text("English: \"${preview.translatedEnglish}\"", style = MaterialTheme.typography.bodyMedium)
-                    preview.drafts.firstOrNull()?.let { d ->
-                        Text(
-                            "Parsed: ${d.description} • ${FinancialEngine.formatMoney(d.amountMinor, d.currency)} • ${d.categoryName} • ${d.paymentMethod}",
-                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-                        )
+                    val res = preview
+                    if (res != null) {
+                        Text("Detected: ${res.detectedLanguage.uppercase()} • Source: ${res.translationSource}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        Text("English: \"${res.translatedEnglish}\"", style = MaterialTheme.typography.bodyMedium)
+                        res.drafts.firstOrNull()?.let { d ->
+                            Text(
+                                "Parsed: ${d.description} • ${FinancialEngine.formatMoney(d.amountMinor, d.currency)} • ${d.categoryName} • ${d.paymentMethod}",
+                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                            )
+                        }
+                    } else {
+                        Text("Parsing preview…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -715,8 +728,18 @@ fun NotificationsScreen(
 
 @Composable
 private fun PrefToggle(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.bodyMedium)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(Modifier.width(12.dp))
         Switch(checked = checked, onCheckedChange = onChange)
     }
 }

@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.CloudSync
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.NetworkCheck
 import androidx.compose.material.icons.outlined.Refresh
@@ -43,7 +48,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.auth.GoogleAuthHelper
@@ -236,10 +243,14 @@ fun MongoSyncScreen(
                     Spacer(Modifier.height(12.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("Auto-sync when online", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            "Auto-sync when online",
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Spacer(Modifier.width(12.dp))
                         Switch(checked = state.prefs.autoSyncEnabled, onCheckedChange = onToggleAutoSync)
                     }
                     Spacer(Modifier.height(12.dp))
@@ -358,7 +369,38 @@ fun MongoSyncScreen(
                     ConfigStatusLine("MONGODB_API_BASE_URL", state.syncState.isApiConfigured)
                     ConfigStatusLine("GOOGLE_WEB_CLIENT_ID (optional)", GoogleAuthHelper.isGoogleClientConfigured())
                     ConfigStatusLine("Email/Password Auth (backend)", health.emailAuthEnabled)
+                    val ctx = LocalContext.current
+                    val installedSha1 = remember(ctx) { GoogleAuthHelper.getInstalledSigningSha1(ctx) }
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = extras.cardBorder)
+                    Text("Android OAuth Signing Info", style = MaterialTheme.typography.labelLarge)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Package: ${ctx.packageName}",
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Installed SHA-1: $installedSha1",
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
                     Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = {
+                            val cb = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                            cb?.setPrimaryClip(ClipData.newPlainText("SpendWise SHA-1", installedSha1))
+                            Toast.makeText(ctx, "Installed SHA-1 copied", Toast.LENGTH_SHORT).show()
+                        },
+                        enabled = installedSha1 != "Unavailable",
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.testTag("copy_sha1_button"),
+                    ) {
+                        Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Copy SHA-1", maxLines = 1, softWrap = false)
+                    }
+                    Spacer(Modifier.height(10.dp))
                     Text(
                         "Deploy the included backend/ folder to Vercel (vercel.json), Render (render.yaml), or Google Cloud Run (Dockerfile). Set MONGODB_URI, JWT_SECRET, and GOOGLE_WEB_CLIENT_ID on the server and allow 0.0.0.0/0 in Atlas Network Access.",
                         style = MaterialTheme.typography.bodySmall,

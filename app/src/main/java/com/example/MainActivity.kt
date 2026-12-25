@@ -60,8 +60,28 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.auth.GoogleAuthDebugInfo
 import com.example.data.local.TransactionEntity
 import com.example.ui.SpendWiseViewModel
 import com.example.ui.screens.AccountsScreen
@@ -140,6 +160,7 @@ private fun SpendWiseRoot(vm: SpendWiseViewModel) {
     val atlasDiagnostics by vm.atlasDiagnostics.collectAsStateWithLifecycle()
     val queueBreakdown by vm.queueBreakdown.collectAsStateWithLifecycle()
     val snackbarMsg by vm.snackbarMessage.collectAsStateWithLifecycle()
+    val googleAuthError by vm.googleAuthError.collectAsStateWithLifecycle()
     val lastDeleted by vm.lastDeletedTx.collectAsStateWithLifecycle()
     val voiceResult by vm.voiceResult.collectAsStateWithLifecycle()
     val ocrResult by vm.ocrResult.collectAsStateWithLifecycle()
@@ -220,6 +241,98 @@ private fun SpendWiseRoot(vm: SpendWiseViewModel) {
                 )
             }
         }
+    }
+
+    googleAuthError?.let { debugInfo ->
+        GoogleAuthErrorDialog(
+            info = debugInfo,
+            onDismiss = { vm.clearGoogleAuthError() },
+            onCopy = {
+                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                cm?.setPrimaryClip(ClipData.newPlainText("SpendWise Google Sign-In Error", debugInfo.toCopyableText()))
+                Toast.makeText(context, "Diagnostic details copied", Toast.LENGTH_SHORT).show()
+            },
+        )
+    }
+}
+
+@Composable
+private fun GoogleAuthErrorDialog(
+    info: GoogleAuthDebugInfo,
+    onDismiss: () -> Unit,
+    onCopy: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Google Sign-In Details") },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    info.summary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.height(2.dp))
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    SelectionContainer {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            DiagnosticField("Package", info.packageName)
+                            DiagnosticField("Installed SHA-1", info.sha1)
+                            DiagnosticField("Web Client ID (end)", "...${info.webClientIdSuffix}")
+                            DiagnosticField("Exception", info.exceptionClass)
+                            DiagnosticField("Type", info.credentialType)
+                            DiagnosticField("Fallback tried", if (info.fallbackAttempted) "Yes" else "No")
+                            DiagnosticField("Raw error", info.rawError)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onCopy,
+                modifier = Modifier.testTag("copy_google_auth_error_button"),
+            ) {
+                Text("Copy Details")
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("close_google_auth_error_button"),
+            ) {
+                Text("Close")
+            }
+        },
+    )
+}
+
+@Composable
+private fun DiagnosticField(label: String, value: String) {
+    if (value.isBlank()) return
+    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            value,
+            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+            color = MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 

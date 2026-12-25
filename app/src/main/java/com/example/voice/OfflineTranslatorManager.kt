@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 
 data class TranslationModelState(
@@ -18,61 +19,87 @@ data class TranslationModelState(
     val marathiDownloaded: Boolean = false,
     val isDownloadingHindi: Boolean = false,
     val isDownloadingMarathi: Boolean = false,
-    val statusMessage: String = "Offline dictionary active. Download ML Kit packs for full sentence translation.",
+    val statusMessage: String = "Offline dictionary active. Setting up Hindi & Marathi packs in background…",
 )
 
 class OfflineTranslatorManager {
 
-    private val modelManager = RemoteModelManager.getInstance()
+    private val modelManager: RemoteModelManager by lazy { RemoteModelManager.getInstance() }
+    private val autoDownloadTriggered = AtomicBoolean(false)
     private val _state = MutableStateFlow(TranslationModelState())
     val state: StateFlow<TranslationModelState> = _state.asStateFlow()
 
-    fun refreshDownloadedModels() {
-        modelManager.getDownloadedModels(TranslateRemoteModel::class.java)
-            .addOnSuccessListener { models ->
-                val langs = models.map { it.language }.toSet()
-                val hi = langs.contains(TranslateLanguage.HINDI)
-                val mr = langs.contains(TranslateLanguage.MARATHI)
-                _state.value = _state.value.copy(
-                    hindiDownloaded = hi,
-                    marathiDownloaded = mr,
-                    statusMessage = when {
-                        hi && mr -> "Hindi & Marathi on-device ML Kit packs ready offline."
-                        hi -> "Hindi pack ready offline. Marathi uses built-in dictionary."
-                        mr -> "Marathi pack ready offline. Hindi uses built-in dictionary."
-                        else -> "Built-in offline dictionary active. Download packs (~30 MB) for richer sentences."
-                    },
-                )
-            }
-            .addOnFailureListener {
-                _state.value = _state.value.copy(
-                    statusMessage = "Built-in offline dictionary active.",
-                )
-            }
+    /** Checks installed packs and silently auto-downloads missing HI/MR packs once per launch. */
+    fun refreshDownloadedModels(autoDownloadMissing: Boolean = false) {
+        try {
+            modelManager.getDownloadedModels(TranslateRemoteModel::class.java)
+                .addOnSuccessListener { models ->
+                    val langs = models.map { it.language }.toSet()
+                    val hi = langs.contains(TranslateLanguage.HINDI)
+                    val mr = langs.contains(TranslateLanguage.MARATHI)
+                    _state.value = _state.value.copy(
+                        hindiDownloaded = hi,
+                        marathiDownloaded = mr,
+                        statusMessage = when {
+                            hi && mr -> "Hindi & Marathi on-device ML Kit packs ready offline."
+                            hi -> "Hindi pack ready offline. Setting up Marathi…"
+                            mr -> "Marathi pack ready offline. Setting up Hindi…"
+                            else -> "Built-in offline dictionary active. Setting up Hindi & Marathi packs (~30 MB each)…"
+                        },
+                    )
+                    if (autoDownloadMissing && (!hi || !mr) && autoDownloadTriggered.compareAndSet(false, true)) {
+                        if (!hi && !_state.value.isDownloadingHindi) downloadModel(SpokenLang.HINDI, silent = true)
+                        if (!mr && !_state.value.isDownloadingMarathi) downloadModel(SpokenLang.MARATHI, silent = true)
+                    }
+                }
+                .addOnFailureListener {
+                    _state.value = _state.value.copy(
+                        statusMessage = "Built-in offline dictionary active.",
+                    )
+                }
+        } catch (_: Exception) {
+            _state.value = _state.value.copy(
+                statusMessage = "Built-in offline dictionary active.",
+            )
+        }
     }
 
-    fun downloadModel(lang: String) {
-        val mlLang = if (lang == SpokenLang.MARATHI) TranslateLanguage.MARATHI else TranslateLanguage.HINDI
-        _state.value = if (lang == SpokenLang.MARATHI) {
-            _state.value.copy(isDownloadingMarathi = true, statusMessage = "Downloading Marathi offline pack…")
+    fun downloadModel(lang: String, silent: Boolean = false) {
+        val isMarathi = lang == SpokenLang.MARATHI
+        if (isMarathi && _state.value.isDownloadingMarathi) return
+        if (!isMarathi && _state.value.isDownloadingHindi) return
+
+        val mlLang = if (isMarathi) TranslateLanguage.MARATHI else TranslateLanguage.HINDI
+        _state.value = if (isMarathi) {
+            _state.value.copy(
+                isDownloadingMarathi = true,
+                statusMessage = if (silent) "Setting up Hindi & Marathi offline packs silently…" else "Downloading Marathi offline pack…",
+            )
         } else {
-            _state.value.copy(isDownloadingHindi = true, statusMessage = "Downloading Hindi offline pack…")
+            _state.value.copy(
+                isDownloadingHindi = true,
+                statusMessage = if (silent) "Setting up Hindi & Marathi offline packs silently…" else "Downloading Hindi offline pack…",
+            )
         }
         val model = TranslateRemoteModel.Builder(mlLang).build()
         val conditions = DownloadConditions.Builder().build()
         modelManager.download(model, conditions)
             .addOnSuccessListener {
                 _state.value = _state.value.copy(
-                    isDownloadingHindi = if (lang == SpokenLang.HINDI) false else _state.value.isDownloadingHindi,
-                    isDownloadingMarathi = if (lang == SpokenLang.MARATHI) false else _state.value.isDownloadingMarathi,
+                    isDownloadingHindi = if (!isMarathi) false else _state.value.isDownloadingHindi,
+                    isDownloadingMarathi = if (isMarathi) false else _state.value.isDownloadingMarathi,
                 )
-                refreshDownloadedModels()
+                refreshDownloadedModels(autoDownloadMissing = false)
             }
             .addOnFailureListener { err ->
                 _state.value = _state.value.copy(
-                    isDownloadingHindi = if (lang == SpokenLang.HINDI) false else _state.value.isDownloadingHindi,
-                    isDownloadingMarathi = if (lang == SpokenLang.MARATHI) false else _state.value.isDownloadingMarathi,
-                    statusMessage = "Download failed (${err.localizedMessage ?: "Check connection"}). Dictionary fallback remains active.",
+                    isDownloadingHindi = if (!isMarathi) false else _state.value.isDownloadingHindi,
+                    isDownloadingMarathi = if (isMarathi) false else _state.value.isDownloadingMarathi,
+                    statusMessage = if (silent) {
+                        "Built-in offline dictionary active. Connect to internet to finish HI/MR pack setup."
+                    } else {
+                        "Download failed (${err.localizedMessage ?: "Check connection"}). Dictionary fallback remains active."
+                    },
                 )
             }
     }
@@ -81,7 +108,7 @@ class OfflineTranslatorManager {
         val mlLang = if (lang == SpokenLang.MARATHI) TranslateLanguage.MARATHI else TranslateLanguage.HINDI
         val model = TranslateRemoteModel.Builder(mlLang).build()
         modelManager.deleteDownloadedModel(model)
-            .addOnSuccessListener { refreshDownloadedModels() }
+            .addOnSuccessListener { refreshDownloadedModels(autoDownloadMissing = false) }
     }
 
     /** Translates strictly on-device using ML Kit ONLY if the model is already downloaded locally. Never hits cloud. */

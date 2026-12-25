@@ -182,30 +182,67 @@ object OfflineVoiceParser {
         val payment = extractPaymentMethod(rawClause) ?: extractPaymentMethod(englishClause) ?: fallbackPayment
         val epochDay = extractEpochDay(rawClause, today) ?: extractEpochDay(englishClause, today) ?: fallbackDate
 
+        val customMatch = findBestCustomCategoryMatch(
+            rawClause = rawClause,
+            englishClause = englishClause,
+            categories = categories,
+            hintedType = when {
+                OfflineLexicon.refundKeywords.any { combinedLower.contains(it.lowercase(Locale.ENGLISH)) } -> TransactionType.REFUND
+                OfflineLexicon.transferKeywords.any { combinedLower.contains(it.lowercase(Locale.ENGLISH)) } -> TransactionType.TRANSFER
+                OfflineLexicon.incomeKeywords.any { combinedLower.contains(it.lowercase(Locale.ENGLISH)) } -> TransactionType.INCOME
+                else -> null
+            },
+        )
+
         val type = when {
             OfflineLexicon.refundKeywords.any { combinedLower.contains(it.lowercase(Locale.ENGLISH)) } -> TransactionType.REFUND
             OfflineLexicon.transferKeywords.any { combinedLower.contains(it.lowercase(Locale.ENGLISH)) } -> TransactionType.TRANSFER
             OfflineLexicon.incomeKeywords.any { combinedLower.contains(it.lowercase(Locale.ENGLISH)) } -> TransactionType.INCOME
+            customMatch != null && customMatch.category.type == TransactionType.INCOME && matchedEntry == null -> TransactionType.INCOME
             matchedEntry?.suggestedType == TransactionType.INCOME -> TransactionType.INCOME
             else -> TransactionType.EXPENSE
         }
 
-        val resolvedCatId = matchedEntry?.categoryId ?: if (type == TransactionType.INCOME) "cat_salary" else "cat_other"
-        val catEntity = categories.firstOrNull { it.id == resolvedCatId }
-            ?: categories.firstOrNull { it.name.equals(matchedEntry?.englishLabel, ignoreCase = true) }
-        val finalCatId = catEntity?.id ?: resolvedCatId
-        val finalCatName = catEntity?.name ?: defaultCategoryName(resolvedCatId)
+        // Prefer custom user-added categories/subcategories whenever matched,
+        // or exact full-phrase matches (e.g. a user-added subcategory inside a default category),
+        // or default category word matches only when the built-in lexicon had no match.
+        val useCustomMatch = customMatch != null && (
+            !customMatch.category.isDefault ||
+                customMatch.isExactPhrase ||
+                matchedEntry == null
+            )
 
-        val description = matchedEntry?.englishLabel
-            ?: extractCleanEnglishDescription(englishClause)
-            ?: if (type == TransactionType.INCOME) "Income" else "Expense"
+        val finalCatId: String
+        val finalCatName: String
+        val finalSubcategory: String
+        val description: String
+
+        if (useCustomMatch && customMatch != null) {
+            finalCatId = customMatch.category.id
+            finalCatName = customMatch.category.name
+            finalSubcategory = customMatch.subcategory.ifBlank { matchedEntry?.subcategory ?: "" }
+            description = customMatch.subcategory.takeIf { it.isNotBlank() }
+                ?: matchedEntry?.englishLabel
+                ?: extractCleanEnglishDescription(englishClause)
+                ?: customMatch.category.name
+        } else {
+            val resolvedCatId = matchedEntry?.categoryId ?: if (type == TransactionType.INCOME) "cat_salary" else "cat_other"
+            val catEntity = categories.firstOrNull { !it.isDeleted && it.id == resolvedCatId }
+                ?: categories.firstOrNull { !it.isDeleted && it.name.equals(matchedEntry?.englishLabel, ignoreCase = true) }
+            finalCatId = catEntity?.id ?: resolvedCatId
+            finalCatName = catEntity?.name ?: defaultCategoryName(resolvedCatId)
+            finalSubcategory = matchedEntry?.subcategory ?: ""
+            description = matchedEntry?.englishLabel
+                ?: extractCleanEnglishDescription(englishClause)
+                ?: if (type == TransactionType.INCOME) "Income" else "Expense"
+        }
 
         val merchant = extractMerchant(englishClause)
 
         val hasAmount = amountMinor > 0L
         var confidence = 0.35f
         if (hasAmount) confidence += 0.35f
-        if (matchedEntry != null) confidence += 0.20f
+        if (useCustomMatch || matchedEntry != null) confidence += 0.20f
         if (extractPaymentMethod(rawClause) != null || extractPaymentMethod(englishClause) != null) confidence += 0.08f
         confidence = confidence.coerceIn(0.25f, 0.98f)
 
@@ -223,7 +260,7 @@ object OfflineVoiceParser {
             description = description,
             categoryId = finalCatId,
             categoryName = finalCatName,
-            subcategoryName = matchedEntry?.subcategory ?: "",
+            subcategoryName = finalSubcategory,
             merchant = merchant,
             paymentMethod = payment,
             accountId = defaultAccountId,
@@ -267,6 +304,104 @@ object OfflineVoiceParser {
         return (major * 100.0).toLong().takeIf { it > 0L }
     }
 
+    private data class PhraseMatchScore(
+        val score: Int,
+        val isExactPhrase: Boolean,
+    )
+
+    private data class CustomCategoryMatch(
+        val category: CategoryEntity,
+        val subcategory: String,
+        val score: Int,
+        val isExactPhrase: Boolean,
+    )
+
+    private fun simpleStem(word: String): String = when {
+        word.length > 4 && word.endsWith("ies") -> word.dropLast(3) + "y"
+        word.length > 3 && word.endsWith("es") -> word.dropLast(2)
+        word.length > 3 && word.endsWith("s") && !word.endsWith("ss") -> word.dropLast(1)
+        else -> word
+    }
+
+    private fun matchesPhraseOrStem(rawLower: String, enLower: String, candidate: String): PhraseMatchScore {
+        val clean = candidate.trim().lowercase(Locale.ENGLISH)
+        if (clean.length < 2) return PhraseMatchScore(0, false)
+        // 1. Exact phrase match (strongest signal)
+        if (containsWordOrPhrase(rawLower, clean) || containsWordOrPhrase(enLower, clean)) {
+            return PhraseMatchScore(clean.length + 10, true)
+        }
+        // 2. Split compound category names like "Pets & Animals" or "Home Maintenance"
+        val words = clean.split(Regex("""[\s/&,\-]+"""))
+            .map { it.trim() }
+            .filter { it.length >= 3 && it !in setOf("and", "the", "for", "misc", "other", "fees", "bill", "bills") }
+        var bestWordScore = 0
+        for (w in words) {
+            if (containsWordOrPhrase(rawLower, w) || containsWordOrPhrase(enLower, w)) {
+                bestWordScore = maxOf(bestWordScore, w.length + 4)
+            } else {
+                val stem = simpleStem(w)
+                if (stem.length >= 3 && (containsWordOrPhrase(rawLower, stem) || containsWordOrPhrase(enLower, stem))) {
+                    bestWordScore = maxOf(bestWordScore, stem.length + 2)
+                }
+            }
+        }
+        return PhraseMatchScore(bestWordScore, false)
+    }
+
+    private fun containsWordOrPhrase(text: String, phrase: String): Boolean {
+        if (!text.contains(phrase)) return false
+        return if (phrase.length <= 4 && phrase.all { it.isLetterOrDigit() }) {
+            shortWordRegex(phrase).containsMatchIn(text)
+        } else {
+            val escaped = Regex.escape(phrase)
+            Regex("""(?<![\p{L}\p{M}\p{N}])$escaped(?![\p{L}\p{M}\p{N}])""").containsMatchIn(text)
+        }
+    }
+
+    private val shortWordCache = java.util.concurrent.ConcurrentHashMap<String, Regex>()
+    private fun shortWordRegex(word: String): Regex = shortWordCache.getOrPut(word) {
+        Regex("""(?<![\p{L}\p{M}\p{N}])${Regex.escape(word)}(?![\p{L}\p{M}\p{N}])""")
+    }
+
+    private fun findBestCustomCategoryMatch(
+        rawClause: String,
+        englishClause: String,
+        categories: List<CategoryEntity>,
+        hintedType: String?,
+    ): CustomCategoryMatch? {
+        if (categories.isEmpty()) return null
+        val lowerRaw = rawClause.lowercase(Locale.ENGLISH)
+        val lowerEn = englishClause.lowercase(Locale.ENGLISH)
+        val active = categories.filter { !it.isDeleted }
+        var best: CustomCategoryMatch? = null
+
+        for (cat in active) {
+            // Skip clearly mismatched type only when the user explicitly spoke income/expense intent
+            if (hintedType == TransactionType.INCOME && cat.type != TransactionType.INCOME) continue
+            val customBonus = if (!cat.isDefault) 8 else 0
+
+            // Check subcategories first (more specific)
+            for (sub in cat.subcategories) {
+                val match = matchesPhraseOrStem(lowerRaw, lowerEn, sub)
+                if (match.score > 0) {
+                    val total = match.score + customBonus + 6
+                    if (best == null || total > best.score) {
+                        best = CustomCategoryMatch(cat, sub, total, match.isExactPhrase)
+                    }
+                }
+            }
+            // Check category name itself
+            val catMatch = matchesPhraseOrStem(lowerRaw, lowerEn, cat.name)
+            if (catMatch.score > 0) {
+                val total = catMatch.score + customBonus
+                if (best == null || total > best.score) {
+                    best = CustomCategoryMatch(cat, "", total, catMatch.isExactPhrase)
+                }
+            }
+        }
+        return best
+    }
+
     private fun findBestLexiconEntry(rawClause: String, englishClause: String): LexiconEntry? {
         val lowerRaw = rawClause.lowercase(Locale.ENGLISH)
         val lowerEn = englishClause.lowercase(Locale.ENGLISH)
@@ -275,8 +410,8 @@ object OfflineVoiceParser {
             for (token in entry.tokens) {
                 val lt = token.lowercase(Locale.ENGLISH)
                 val isMatch = if (lt.length <= 3 && lt.all { it.isLetter() }) {
-                    Regex("""\b${Regex.escape(lt)}\b""").containsMatchIn(lowerRaw) ||
-                        Regex("""\b${Regex.escape(lt)}\b""").containsMatchIn(lowerEn)
+                    (lowerRaw.contains(lt) && shortWordRegex(lt).containsMatchIn(lowerRaw)) ||
+                        (lowerEn.contains(lt) && shortWordRegex(lt).containsMatchIn(lowerEn))
                 } else {
                     lowerRaw.contains(lt) || lowerEn.contains(lt)
                 }

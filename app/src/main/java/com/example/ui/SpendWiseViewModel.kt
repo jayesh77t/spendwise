@@ -5,6 +5,8 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.auth.GoogleAuthDebugInfo
+import com.example.auth.GoogleAuthFailureException
 import com.example.auth.GoogleAuthHelper
 import com.example.data.SpendWiseRepository
 import com.example.data.local.AccountEntity
@@ -117,6 +119,9 @@ class SpendWiseViewModel(
     private val _snackbarMessage = MutableStateFlow<String?>(null)
     val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
 
+    private val _googleAuthError = MutableStateFlow<GoogleAuthDebugInfo?>(null)
+    val googleAuthError: StateFlow<GoogleAuthDebugInfo?> = _googleAuthError.asStateFlow()
+
     private val _lastDeletedTx = MutableStateFlow<TransactionEntity?>(null)
     val lastDeletedTx: StateFlow<TransactionEntity?> = _lastDeletedTx.asStateFlow()
 
@@ -186,7 +191,7 @@ class SpendWiseViewModel(
     init {
         viewModelScope.launch {
             repository.ensureDefaultsSeeded()
-            translatorManager.refreshDownloadedModels()
+            translatorManager.refreshDownloadedModels(autoDownloadMissing = true)
             syncManager.triggerAutoSyncIfEnabled()
         }
     }
@@ -197,6 +202,10 @@ class SpendWiseViewModel(
 
     fun clearMessage() {
         _snackbarMessage.value = null
+    }
+
+    fun clearGoogleAuthError() {
+        _googleAuthError.value = null
     }
 
     fun setRange(range: TimeRange) {
@@ -210,6 +219,7 @@ class SpendWiseViewModel(
     fun signInWithGoogle(context: Context) {
         viewModelScope.launch {
             _authBusy.value = true
+            _googleAuthError.value = null
             val tokenResult = GoogleAuthHelper.requestGoogleIdToken(context)
             tokenResult.fold(
                 onSuccess = { idToken ->
@@ -220,11 +230,24 @@ class SpendWiseViewModel(
                             syncManager.syncNow(silent = true)
                         },
                         onFailure = { err ->
-                            emitMessage(err.message ?: "Backend verification failed.")
+                            val msg = err.message ?: "Backend verification failed."
+                            _googleAuthError.value = GoogleAuthDebugInfo(
+                                summary = msg,
+                                exceptionClass = err.javaClass.simpleName,
+                                credentialType = "Backend /api/auth/google",
+                                rawError = msg,
+                                packageName = context.packageName,
+                                sha1 = GoogleAuthHelper.getInstalledSigningSha1(context),
+                                webClientIdSuffix = com.example.BuildConfig.GOOGLE_WEB_CLIENT_ID.trim().takeLast(16),
+                            )
+                            emitMessage(msg)
                         },
                     )
                 },
                 onFailure = { err ->
+                    if (err is GoogleAuthFailureException) {
+                        _googleAuthError.value = err.debugInfo
+                    }
                     emitMessage(err.message ?: "Google Sign-In unavailable.")
                 },
             )

@@ -3,6 +3,7 @@ package com.example
 import com.example.data.local.AccountEntity
 import com.example.data.local.BudgetEntity
 import com.example.data.local.BudgetPeriod
+import com.example.data.local.CategoryEntity
 import com.example.data.local.DefaultCatalog
 import com.example.data.local.RecurrenceFrequency
 import com.example.data.local.RecurringEntity
@@ -195,5 +196,81 @@ class SpendWiseCoreTest {
         assertEquals(0L, FinancialEngine.resolveAutoTransferAmountMinor(pctRule, 0L))
         // Per-rule override takes precedence over profile salary
         assertEquals(1_250_000L, FinancialEngine.resolveAutoTransferAmountMinor(pctRule.copy(salaryBasisMinor = 10_000_000L), 8_000_000L))
+    }
+
+    @Test
+    fun customExpenseCategory_detectedByVoiceInsteadOfOther() {
+        val petsCat = CategoryEntity(
+            id = "cat_pets",
+            name = "Pets",
+            type = TransactionType.EXPENSE,
+            subcategoriesCsv = "Dog Food, Vet Visit",
+            isDefault = false,
+        )
+        val gymCat = CategoryEntity(
+            id = "cat_gym",
+            name = "Gym",
+            type = TransactionType.EXPENSE,
+            subcategoriesCsv = "Whey Protein",
+            isDefault = false,
+        )
+        val extendedCategories = categories + listOf(petsCat, gymCat)
+
+        // Direct custom category name match
+        val gymRes = OfflineVoiceParser.parse(
+            rawTranscript = "Paid 2500 rupees for gym using UPI",
+            selectedLang = SpokenLang.AUTO,
+            categories = extendedCategories,
+            today = today,
+        )
+        val gymDraft = gymRes.drafts.first()
+        assertEquals("cat_gym", gymDraft.categoryId)
+        assertEquals("Gym", gymDraft.categoryName)
+        assertEquals(250_000L, gymDraft.amountMinor)
+
+        // Custom subcategory match should beat generic lexicon 'Food'
+        val dogFoodRes = OfflineVoiceParser.parse(
+            rawTranscript = "Spent 850 on dog food by cash",
+            selectedLang = SpokenLang.AUTO,
+            categories = extendedCategories,
+            today = today,
+        )
+        val dogDraft = dogFoodRes.drafts.first()
+        assertEquals("cat_pets", dogDraft.categoryId)
+        assertEquals("Pets", dogDraft.categoryName)
+        assertEquals("Dog Food", dogDraft.subcategoryName)
+        assertEquals("Dog Food", dogDraft.description)
+        assertEquals("Cash", dogDraft.paymentMethod)
+
+        // Plural/stem matching on custom category ("Pets" -> "pet")
+        val petRes = OfflineVoiceParser.parse(
+            rawTranscript = "Spent 400 on pet shampoo",
+            selectedLang = SpokenLang.AUTO,
+            categories = extendedCategories,
+            today = today,
+        )
+        assertEquals("cat_pets", petRes.drafts.first().categoryId)
+    }
+
+    @Test
+    fun customIncomeCategory_detectedByVoice() {
+        val freelanceCat = CategoryEntity(
+            id = "cat_freelance_design",
+            name = "Freelance Design",
+            type = TransactionType.INCOME,
+            subcategoriesCsv = "UI Prototype",
+            isDefault = false,
+        )
+        val res = OfflineVoiceParser.parse(
+            rawTranscript = "Received 15000 rupees for freelance design",
+            selectedLang = SpokenLang.AUTO,
+            categories = categories + freelanceCat,
+            today = today,
+        )
+        val draft = res.drafts.first()
+        assertEquals(TransactionType.INCOME, draft.type)
+        assertEquals("cat_freelance_design", draft.categoryId)
+        assertEquals("Freelance Design", draft.categoryName)
+        assertEquals(1_500_000L, draft.amountMinor)
     }
 }

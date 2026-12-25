@@ -2,6 +2,7 @@ package com.example.voice
 
 import com.example.data.local.SpokenLang
 import com.example.data.local.TransactionType
+import java.util.concurrent.ConcurrentHashMap
 
 data class LexiconEntry(
     val tokens: List<String>,
@@ -44,23 +45,50 @@ object OfflineLexicon {
         "kiraya", "bijli", "aur", "maine", "nagad", "tankhwah", "ke liye", "bhar diya", "parso",
     )
 
+    private val phraseRegexCache = ConcurrentHashMap<String, Regex>()
+
+    private fun wholePhraseRegex(phrase: String): Regex {
+        val key = phrase.trim().lowercase()
+        return phraseRegexCache.getOrPut(key) {
+            val escaped = Regex.escape(key)
+            val boundary = """(?<![\p{L}\p{M}\p{N}])""" + escaped + """(?![\p{L}\p{M}\p{N}])"""
+            Regex(boundary, RegexOption.IGNORE_CASE)
+        }
+    }
+
     private fun containsWholePhrase(text: String, phrase: String): Boolean {
-        val escaped = Regex.escape(phrase.trim())
-        val boundary = """(?<![\p{L}\p{M}\p{N}])""" + escaped + """(?![\p{L}\p{M}\p{N}])"""
-        return Regex(boundary, RegexOption.IGNORE_CASE).containsMatchIn(text)
+        val trimmed = phrase.trim()
+        if (trimmed.isEmpty() || !text.contains(trimmed, ignoreCase = true)) return false
+        return wholePhraseRegex(trimmed).containsMatchIn(text)
     }
 
     fun replaceWholePhrase(text: String, phrase: String, replacement: String): String {
-        val escaped = Regex.escape(phrase.trim())
-        val boundary = """(?<![\p{L}\p{M}\p{N}])""" + escaped + """(?![\p{L}\p{M}\p{N}])"""
-        return Regex(boundary, RegexOption.IGNORE_CASE).replace(text, replacement)
+        val trimmed = phrase.trim()
+        if (trimmed.isEmpty() || !text.contains(trimmed, ignoreCase = true)) return text
+        return wholePhraseRegex(trimmed).replace(text, replacement)
     }
+
+    private val marathiMarkersLower: List<String> by lazy { marathiMarkers.map { it.lowercase() } }
+    private val hindiMarkersLower: List<String> by lazy { hindiMarkers.map { it.lowercase() } }
+    private val devanagariLexiconTokens: List<Pair<String, String>> by lazy {
+        buildList {
+            for (entry in itemLexicon) {
+                val enLabel = " ${entry.englishLabel.lowercase()} "
+                for (token in entry.tokens) {
+                    if (token.any { it in '\u0900'..'\u097F' }) {
+                        add(token to enLabel)
+                    }
+                }
+            }
+        }
+    }
+    private val multiSpaceRegex = Regex("""\s+""")
 
     fun detectLanguage(rawText: String): String {
         val lower = rawText.lowercase()
         val hasDevanagari = rawText.any { it in '\u0900'..'\u097F' }
-        val mrScore = marathiMarkers.count { containsWholePhrase(lower, it.lowercase()) }
-        val hiScore = hindiMarkers.count { containsWholePhrase(lower, it.lowercase()) }
+        val mrScore = marathiMarkersLower.count { containsWholePhrase(lower, it) }
+        val hiScore = hindiMarkersLower.count { containsWholePhrase(lower, it) }
         return when {
             mrScore > hiScore && mrScore > 0 -> SpokenLang.MARATHI
             hiScore > mrScore && hiScore > 0 -> SpokenLang.HINDI
@@ -242,13 +270,13 @@ object OfflineLexicon {
                 replaceWholePhrase(result, src, " $dst ")
             }
         }
-        for (entry in itemLexicon) {
-            for (token in entry.tokens) {
-                if (token.any { it in '\u0900'..'\u097F' }) {
-                    result = replaceWholePhrase(result, token, " ${entry.englishLabel.lowercase()} ")
+        if (result.any { it in '\u0900'..'\u097F' }) {
+            for ((token, replacement) in devanagariLexiconTokens) {
+                if (result.contains(token)) {
+                    result = replaceWholePhrase(result, token, replacement)
                 }
             }
         }
-        return result.replace(Regex("""\s+"""), " ").trim()
+        return result.replace(multiSpaceRegex, " ").trim()
     }
 }
